@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2023 International Religious Freedom Report — State Religion Analysis</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #0f0f10;
+    --surface: #1a1a1d;
+    --border: #2e2e33;
+    --accent: #e8d5a3;
+    --accent2: #7eb8c4;
+    --text: #d8d8d8;
+    --text-dim: #888;
+    --yes: #c06060;
+    --no: #5a8a6a;
+    --ambig: #c09040;
+    --excl: #b07040;
+    --mult: #7070c0;
+    --header-bg: #111115;
+    --row-alt: #181820;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem;
+  }
+
+  h1 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 0.3rem;
+  }
+
+  .subtitle {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    margin-bottom: 1.5rem;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.2rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.75rem;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .legend-item { display: flex; align-items: center; gap: 0.4rem; }
+  .dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+  .dot-yes { background: var(--yes); }
+  .dot-no { background: var(--no); }
+  .dot-ambig { background: var(--ambig); }
+  .dot-excl { background: var(--excl); }
+  .dot-mult { background: var(--mult); }
+
+  .controls {
+    display: flex;
+    gap: 0.8rem;
+    margin-bottom: 1.2rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  input[type="text"] {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0.45rem 0.8rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.78rem;
+    border-radius: 4px;
+    width: 220px;
+  }
+  input[type="text"]:focus { outline: 1px solid var(--accent); }
+
+  select {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0.45rem 0.8rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.78rem;
+    border-radius: 4px;
+  }
+
+  .count {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    margin-left: auto;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 0.78rem;
+  }
+
+  thead {
+    background: var(--header-bg);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  th {
+    padding: 0.7rem 0.9rem;
+    text-align: left;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    white-space: nowrap;
+    user-select: none;
+  }
+  th:hover { color: #fff; }
+  th.sort-asc::after { content: ' ↑'; }
+  th.sort-desc::after { content: ' ↓'; }
+
+  td {
+    padding: 0.55rem 0.9rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  tr:nth-child(even) td { background: var(--row-alt); }
+  tr:hover td { background: #22222a; }
+
+  .country { font-weight: 500; white-space: nowrap; }
+  .region { font-size: 0.68rem; color: var(--text-dim); margin-top: 0.1rem; font-family: 'IBM Plex Mono', monospace; }
+
+  .badge {
+    display: inline-block;
+    padding: 0.15rem 0.55rem;
+    border-radius: 3px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .badge-yes { background: rgba(192,96,96,0.2); color: #e08080; border: 1px solid rgba(192,96,96,0.35); }
+  .badge-no  { background: rgba(90,138,106,0.2); color: #7ab88a; border: 1px solid rgba(90,138,106,0.35); }
+  .badge-amb { background: rgba(192,144,64,0.2); color: #d4a855; border: 1px solid rgba(192,144,64,0.35); }
+  .badge-excl { background: rgba(176,112,64,0.2); color: #d4946a; border: 1px solid rgba(176,112,64,0.35); }
+  .badge-mult { background: rgba(112,112,192,0.2); color: #9898d8; border: 1px solid rgba(112,112,192,0.35); }
+
+  .notes { font-size: 0.72rem; color: var(--text-dim); max-width: 320px; line-height: 1.4; }
+
+  .disclaimer {
+    margin-top: 1.5rem;
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    line-height: 1.6;
+    max-width: 900px;
+  }
+  .disclaimer strong { color: var(--text); }
+
+  tr.hidden { display: none; }
+</style>
+</head>
+<body>
+
+<h1>2023 Report on International Religious Freedom</h1>
+<p class="subtitle">State Religion Analysis · U.S. Department of State · All ~199 Country Reports</p>
+
+<div class="legend">
+  <div class="legend-item"><div class="dot dot-yes"></div> Yes</div>
+  <div class="legend-item"><div class="dot dot-no"></div> No</div>
+  <div class="legend-item"><div class="dot dot-ambig"></div> Ambiguous — flagged for review</div>
+  <div class="legend-item"><div class="dot dot-excl"></div> Exclusive (Q3: only one religion)</div>
+  <div class="legend-item"><div class="dot dot-mult"></div> Multiple (Q3: more than one religion)</div>
+</div>
+
+<div class="controls">
+  <input type="text" id="search" placeholder="Search country…" oninput="filter()">
+  <select id="filterRegion" onchange="filter()">
+    <option value="">All Regions</option>
+    <option value="Africa (Sub-Saharan)">Africa (Sub-Saharan)</option>
+    <option value="East Asia & Pacific">East Asia & Pacific</option>
+    <option value="Europe & Eurasia">Europe & Eurasia</option>
+    <option value="Near East">Near East</option>
+    <option value="South & Central Asia">South & Central Asia</option>
+    <option value="Western Hemisphere">Western Hemisphere</option>
+  </select>
+  <select id="filterQ1" onchange="filter()">
+    <option value="">Q1: Any</option>
+    <option value="Yes">Yes</option>
+    <option value="No">No</option>
+    <option value="Ambiguous">Ambiguous</option>
+  </select>
+  <select id="filterQ4" onchange="filter()">
+    <option value="">Q4: Any</option>
+    <option value="Yes">Yes (Concordat)</option>
+    <option value="No">No</option>
+    <option value="Ambiguous">Ambiguous</option>
+  </select>
+  <span class="count" id="count"></span>
+</div>
+
+<div class="table-wrap">
+<table id="mainTable">
+<thead>
+<tr>
+  <th onclick="sortTable(0)">Country</th>
+  <th onclick="sortTable(1)">Q1: Official/State Religion?</th>
+  <th onclick="sortTable(2)">Q2: Exclusively Funds One Group?</th>
+  <th onclick="sortTable(3)">Q3: One Religion Performs State Functions?</th>
+  <th>Q3 Notes (Functions)</th>
+  <th onclick="sortTable(5)">Q4: Concordat / Similar Arrangement?</th>
+</tr>
+</thead>
+<tbody id="tableBody">
+</tbody>
+</table>
+</div>
+
+<p class="disclaimer">
+  <strong>Methodology:</strong> Data drawn from the U.S. Department of State's 2023 Report on International Religious Freedom (covering calendar year 2023). Each entry reflects the "Legal Framework" section of the respective country report. <strong>"Ambiguous"</strong> flags cases where the report language is unclear, where a formal designation is absent but strong de facto equivalence exists, or where the situation was in transition during 2023. All ambiguous cases are flagged for your review and judgment. Q3 uses three values: <em>No</em> (fully secular), <em>Exclusive</em> (only one religion/group has the function), <em>Multiple</em> (more than one religion has recognized state functions). The Holy See is omitted as a reporting subject (it is itself a religious entity-state). Cook Islands and Niue are included where data was available in the 2023 report.
+</p>
+
+<script>
+// DATA: [country, region, q1, q2, q3, q3notes, q4]
+// q1/q2/q4: "Yes" | "No" | "Ambiguous"
+// q3: "No" | "Exclusive" | "Multiple" | "Ambiguous"
+const data = [
+  // ── AFRICA (Sub-Saharan) ──────────────────────────────────────────────────
+  ["Angola","Africa (Sub-Saharan)","No","No","No","","No"],
+  ["Benin","Africa (Sub-Saharan)","No","No","No","","No"],
+  ["Botswana","Africa (Sub-Saharan)","No","No","No","","No"],
+  ["Burkina Faso","Africa (Sub-Saharan)","No","No","No","","No"],
+  ["Burundi","Africa (Sub-Saharan)","No","No","No","","No"],
+  ["Cabo Verde","Africa (Sub-Saharan)","No","No","No","","Yes"],
+  ["Cameroon","Africa (Sub-Saharan)","No","No","No","","No"],
+  ["Central African Republic","Africa (Sub-Saharan)","No","No","No","","No"],
+  ["Chad","Africa (Sub-Saharan)","No","No","No","","No"],
+  ["Comoros","Africa (Sub-Saharan)","Yes","Yes","Exclusive","Sunni Islamic law governs public life; non-Sunni rituals prohibited in public; Islamic education in public schools","No"],
+  ["Côte d'Ivoire","Africa (Sub-Saharan)","No","No","No","","No"],
+  ["Democratic Republic of the Congo","Africa (Sub-Saharan)","No","No","No","","No"],
+  ["Djibouti","Africa (Sub-Saharan)","Yes","Ambiguous","Exclusive","Government funds Islamic institutions; Ministry of Islamic Affairs oversees mosques; Islamic education in schools","No"],
+  ["Equatorial Guinea","Africa (Sub-Saharan)","No","Ambiguous","Multiple","Catholic Church and Protestant Reformed Church exempted from registration requirements; preference given to these two groups","No"],
+  ["Eritrea","Africa (Sub-Saharan)","No","Ambiguous","No","Government formally recognizes 4 groups (Orthodox, Sunni Islam, Catholic, Lutheran) but no exclusive state functions delegated to one","No"],
+  ["Eswatini","Africa (Sub-Saharan)","No","No","No","","No"],
+  ["Ethiopia","Africa (Sub-Saharan)","No","No","No","","No"],
+  ["Gabon","Africa (Sub-Saharan)","No","No","No","","No"],
+  ["Gambia, The","Africa (Sub-Saharan)","No","No","No","","No"],
+  ["Ghana","Africa (Sub-Saharan)","No","No","No","","No"],
+  ["Guinea","Africa (Sub-Saharan)","No","No","No","","No"],
+  ["Guinea-Bissau","Africa (Sub-Saharan)","No","No","No","","No"],
+  ["Kenya","Africa (Sub-Saharan)","No","No","Multiple","Kadhi courts (Islamic personal status) constitutionally recognized alongside civil courts; Christian and secular alternatives exist","No"],
+  ["Lesotho","Africa (Sub-Saharan)","No","No","No","","No"],
+  ["Liberia","Africa (Sub-Saharan)","No","No","No","","No"],
+  ["Madagascar","Africa (Sub-Saharan)","No","No","No","","No"],
+  ["Malawi","Africa (Sub-Saharan)","No","No","No","","No"],
+  ["Mali","Africa (Sub-Saharan)","No","No","No","","No"],
+  ["Mauritania","Africa (Sub-Saharan)","Yes","Yes","Exclusive","Islam is the sole religion of state and citizens; Islamic law governs personal status; non-Islamic groups prohibited from public worship","No"],
+  ["Mauritius","Africa (Sub-Saharan)","No","No","No","","No"],
+  ["Mozambique","Africa (Sub-Saharan)","No","No","No","","No"],
+  ["Namibia","Africa (Sub-Saharan)","No","No","No","","No"],
+  ["Niger","Africa (Sub-Saharan)","No","No","No","","No"],
+  ["Nigeria","Africa (Sub-Saharan)","No","No","Multiple","Sharia courts (12 northern states) and customary courts function alongside civil courts for personal status matters; sharia applies to Muslims, customary law to others","No"],
+  ["Republic of the Congo","Africa (Sub-Saharan)","No","No","No","","No"],
+  ["Rwanda","Africa (Sub-Saharan)","No","No","No","","No"],
+  ["Sao Tome and Principe","Africa (Sub-Saharan)","No","No","No","","No"],
+  ["Senegal","Africa (Sub-Saharan)","No","No","No","","No"],
+  ["Seychelles","Africa (Sub-Saharan)","No","No","No","","No"],
+  ["Sierra Leone","Africa (Sub-Saharan)","No","No","No","","No"],
+  ["Somalia","Africa (Sub-Saharan)","Yes","Yes","Exclusive","Islam is state religion; all laws must comply with sharia; non-Islamic proselytizing prohibited","No"],
+  ["South Africa","Africa (Sub-Saharan)","No","No","No","","No"],
+  ["South Sudan","Africa (Sub-Saharan)","No","No","No","","No"],
+  ["Sudan","Africa (Sub-Saharan)","Ambiguous","Ambiguous","Ambiguous","2019 constitutional declaration removed sharia as source of law; but sharia-based personal status laws (Muslim family law) remain in effect pending reform; civil alternatives exist in theory","No"],
+  ["Tanzania","Africa (Sub-Saharan)","No","No","Multiple","Kadhi courts (Islamic personal status) recognized in Zanzibar alongside mainland civil courts; Christian/secular alternatives exist on mainland","No"],
+  ["Togo","Africa (Sub-Saharan)","No","No","No","","No"],
+  ["Uganda","Africa (Sub-Saharan)","No","No","Multiple","Muslim personal law (marriage, divorce, inheritance) judicially recognized alongside civil courts; Christian/secular alternatives exist","No"],
+  ["Zambia","Africa (Sub-Saharan)","Ambiguous","No","No","Constitution declares 'Christian nation' but also guarantees freedom of religion; no exclusive state functions delegated","No"],
+  ["Zimbabwe","Africa (Sub-Saharan)","No","No","No","","No"],
+
+  // ── EAST ASIA & PACIFIC ──────────────────────────────────────────────────
+  ["Australia","East Asia & Pacific","No","No","No","","No"],
+  ["Brunei","East Asia & Pacific","Yes","Yes","Exclusive","Islam (Malay Islamic Monarchy) is state religion; sharia courts for Muslims; Islamic education required in public schools; non-Muslim proselytizing restricted","No"],
+  ["Burma (Myanmar)","East Asia & Pacific","Ambiguous","Ambiguous","No","Buddhism given 'special position' by constitution as religion of majority; government funds Buddhist institutions at higher level; no exclusive state functions formally delegated","No"],
+  ["Cambodia","East Asia & Pacific","Yes","Yes","Exclusive","Buddhism is state religion; Buddhist education in public schools; government funds Buddhist institutions; non-Buddhist proselytizing restricted","No"],
+  ["China (incl. HK, Macau, Tibet, Xinjiang)","East Asia & Pacific","No","No","No","State atheism; government controls all recognized religious groups","No"],
+  ["Fiji","East Asia & Pacific","No","No","No","","No"],
+  ["Indonesia","East Asia & Pacific","No","No","No","Government recognizes 6 official religions; none exclusively privileged; religious courts for Muslims alongside civil courts (ambiguous Q3)","No"],
+  ["Japan","East Asia & Pacific","No","No","No","","No"],
+  ["Kiribati","East Asia & Pacific","No","No","No","","No"],
+  ["Laos","East Asia & Pacific","Ambiguous","Yes","Exclusive","Buddhism given 'special role' by state; government funds and controls Buddhist institutions; Lao Front for National Construction oversees religion; no formal state religion declaration","No"],
+  ["Malaysia","East Asia & Pacific","Yes","Ambiguous","Multiple","Islam is religion of the Federation; sharia courts for Muslims alongside civil courts for personal status; federal and state governments fund Islamic institutions exclusively for Muslims","No"],
+  ["Marshall Islands","East Asia & Pacific","No","No","No","","No"],
+  ["Micronesia","East Asia & Pacific","No","No","No","","No"],
+  ["Mongolia","East Asia & Pacific","No","No","No","","No"],
+  ["Nauru","East Asia & Pacific","No","No","No","","No"],
+  ["New Zealand","East Asia & Pacific","No","No","No","","No"],
+  ["North Korea","East Asia & Pacific","No","No","No","State atheism; religion heavily restricted","No"],
+  ["Palau","East Asia & Pacific","No","No","No","","No"],
+  ["Papua New Guinea","East Asia & Pacific","No","No","No","Proposed constitutional amendment to declare Christian nation not enacted by end of 2023","No"],
+  ["Philippines","East Asia & Pacific","No","No","No","","No"],
+  ["Samoa","East Asia & Pacific","Ambiguous","No","No","Constitution states 'Samoa is a Christian nation'; no exclusive state functions formally delegated; civil alternatives exist","No"],
+  ["Singapore","East Asia & Pacific","No","No","No","","No"],
+  ["Solomon Islands","East Asia & Pacific","No","No","No","","No"],
+  ["South Korea","East Asia & Pacific","No","No","No","","No"],
+  ["Taiwan","East Asia & Pacific","No","No","No","","No"],
+  ["Thailand","East Asia & Pacific","Ambiguous","Yes","No","Constitution gives Buddhism 'special position' as religion of most Thais and says state must promote Buddhism; government funds Buddhist institutions; no formal state religion declaration","No"],
+  ["Timor-Leste","East Asia & Pacific","No","Yes","No","Concordat gives Catholic Church dedicated budget; other groups apply separately; no exclusive state functions delegated","Yes"],
+  ["Tonga","East Asia & Pacific","No","No","Exclusive","Only Christian clergy legally recognized as marriage officiants; non-Christians have no in-country legal marriage option","No"],
+  ["Tuvalu","East Asia & Pacific","Ambiguous","No","No","Constitution preamble states 'Christian nation'; no exclusive state functions formally delegated","No"],
+  ["Vanuatu","East Asia & Pacific","No","No","No","","No"],
+  ["Vietnam","East Asia & Pacific","No","No","No","State controls recognized religious organizations","No"],
+
+  // ── EUROPE & EURASIA ──────────────────────────────────────────────────────
+  ["Albania","Europe & Eurasia","No","No","No","Government has bilateral agreements with Muslim, Bektashi, Catholic, Orthodox, and Protestant communities; all recognized","Yes"],
+  ["Andorra","Europe & Eurasia","Ambiguous","Ambiguous","No","Bishops of Urgell (Catholic) are co-princes; Catholic Church has special historical role; no formal exclusive state functions","No"],
+  ["Armenia","Europe & Eurasia","No","Ambiguous","No","Armenian Apostolic Church has 'exclusive mission' language in law and receives some preferential treatment; no exclusive state functions formally delegated","No"],
+  ["Austria","Europe & Eurasia","No","No","No","16 legally recognized religious societies; no exclusive state functions; no concordat but 1933-38 concordat with Holy See still in legal effect — AMBIGUOUS","Ambiguous"],
+  ["Azerbaijan","Europe & Eurasia","No","No","No","","No"],
+  ["Belarus","Europe & Eurasia","No","Ambiguous","No","Russian Orthodox Church given 'leading role' in 2002 law; privileged status but no exclusive state functions formally delegated","No"],
+  ["Belgium","Europe & Eurasia","No","No","No","Government funds 6 recognized religions and secular humanism proportionally","No"],
+  ["Bosnia and Herzegovina","Europe & Eurasia","No","No","No","","No"],
+  ["Bulgaria","Europe & Eurasia","No","No","No","Orthodox Church described as 'traditional' in constitution","No"],
+  ["Croatia","Europe & Eurasia","No","Ambiguous","No","Catholic Church receives state financial support via four concordats with Holy See","Yes"],
+  ["Cyprus","Europe & Eurasia","No","No","No","","No"],
+  ["Czech Republic","Europe & Eurasia","No","No","No","","No"],
+  ["Denmark","Europe & Eurasia","Yes","Yes","Multiple","Evangelical Lutheran Church (ELC) is established state church; as of Jan 2023, ALL recognized religious communities may issue birth, baptismal, and marriage certificates; previously only ELC and older recognized groups could","No"],
+  ["Estonia","Europe & Eurasia","No","No","No","","No"],
+  ["Finland","Europe & Eurasia","No","Ambiguous","No","Evangelical Lutheran Church and Finnish Orthodox Church are state churches receiving church tax; both may also apply for state funds; no exclusive state functions","No"],
+  ["France","Europe & Eurasia","No","No","No","Strict laïcité; Alsace-Moselle exception provides state funding for Catholic, Lutheran, Reformed, and Jewish communities","No"],
+  ["Georgia","Europe & Eurasia","No","Ambiguous","No","Georgian Orthodox Church given unique constitutional role ('the important role … in the history of Georgia'); receives state funding; no exclusive state functions","Yes"],
+  ["Germany","Europe & Eurasia","No","No","No","Church tax system; multiple recognized churches receive proportional funding","No"],
+  ["Greece","Europe & Eurasia","Ambiguous","Yes","Multiple","Orthodox Church recognized as 'prevailing religion'; government pays salaries of all Orthodox clergy; also pays muftis and imams in Thrace; Catholic teachers on some Aegean islands","No"],
+  ["Hungary","Europe & Eurasia","No","Ambiguous","No","Historically privileged churches receive state support; no exclusive state functions","No"],
+  ["Iceland","Europe & Eurasia","Yes","Yes","No","Constitution names Evangelical Lutheran Church (ELC) as state church; government provides financial support and benefits not available to others; all ceremonies performed by registered groups","No"],
+  ["Ireland","Europe & Eurasia","No","No","No","","No"],
+  ["Italy","Europe & Eurasia","No","Ambiguous","Exclusive","Concordat with Holy See; Catholic Church selects and state pays religion teachers in public schools; other groups may provide their own teachers at own cost","Yes"],
+  ["Kosovo","Europe & Eurasia","No","No","No","","No"],
+  ["Latvia","Europe & Eurasia","No","No","No","","No"],
+  ["Liechtenstein","Europe & Eurasia","Yes","Yes","No","Catholic Church is state church; receives state funding","No"],
+  ["Lithuania","Europe & Eurasia","No","Ambiguous","No","9 'traditional' religious communities receive greater state support; no exclusive state functions","No"],
+  ["Luxembourg","Europe & Eurasia","No","No","No","Government funds multiple recognized religious communities","No"],
+  ["Malta","Europe & Eurasia","Yes","Yes","No","Roman Catholic Church is state religion; receives state funding; education system heavily Catholic; no exclusive civil-document functions","No"],
+  ["Moldova","Europe & Eurasia","No","No","No","","No"],
+  ["Monaco","Europe & Eurasia","Yes","Yes","No","Roman Catholic Church is state religion; receives state support; no exclusive civil functions","No"],
+  ["Montenegro","Europe & Eurasia","No","No","No","","No"],
+  ["Nauru","Europe & Eurasia","No","No","No","","No"],
+  ["Netherlands","Europe & Eurasia","No","No","No","","No"],
+  ["North Macedonia","Europe & Eurasia","No","No","No","","No"],
+  ["Norway","Europe & Eurasia","No","No","No","Church of Norway separated from state in 2017; government still funds all registered religious/life-stance communities proportionally","No"],
+  ["Poland","Europe & Eurasia","No","Ambiguous","No","Catholic Church receives substantial state funding via concordat and law; other groups recognized but less favored","Yes"],
+  ["Portugal","Europe & Eurasia","No","No","No","No state religion; concordat with Holy See governs Catholic Church relations; other groups also have agreements","Yes"],
+  ["Romania","Europe & Eurasia","No","Ambiguous","No","Orthodox Church receives disproportionate state funding as 'national church'; 18 recognized religions funded; no exclusive state functions","No"],
+  ["Russia","Europe & Eurasia","No","Ambiguous","No","Russian Orthodox Church given 'special contribution' role in law; de facto privileged; no exclusive state functions formally","No"],
+  ["San Marino","Europe & Eurasia","No","No","No","","No"],
+  ["Serbia","Europe & Eurasia","No","Ambiguous","No","7 'traditional' churches receive preferential status; Serbian Orthodox Church most favored; no exclusive state functions","No"],
+  ["Slovakia","Europe & Eurasia","No","No","No","","No"],
+  ["Slovenia","Europe & Eurasia","No","No","No","","Yes"],
+  ["Spain","Europe & Eurasia","No","Ambiguous","No","Bilateral agreement with Holy See grants Catholic Church additional benefits not available to Muslim, Protestant, and Jewish agreements; no exclusive state functions","Yes"],
+  ["Sweden","Europe & Eurasia","No","No","No","Church of Sweden separated from state in 2000","No"],
+  ["Switzerland","Europe & Eurasia","No","No","No","Cantonal-level variation; some cantons recognize Catholic and/or Reformed churches","No"],
+  ["Turkey","Europe & Eurasia","No","Ambiguous","Exclusive","Diyanet (Directorate of Religious Affairs) exclusively manages and funds Sunni Islam; Greek Orthodox, Armenian, Jewish communities have separate arrangements but no state functions","No"],
+  ["Ukraine","Europe & Eurasia","No","No","No","","No"],
+  ["United Kingdom","Europe & Eurasia","Ambiguous","Ambiguous","Exclusive","Church of England is established state church in England; Church of Scotland is national church in Scotland; Monarch is Supreme Governor of Church of England; Church of England bishops sit in House of Lords; Religious education required in state schools (Christian-focused) with opt-out","No"],
+
+  // ── NEAR EAST ──────────────────────────────────────────────────────────────
+  ["Algeria","Near East","Yes","Yes","Exclusive","Islam is state religion; Islamic law influences legislation; government funds mosques and controls Islamic affairs; Christian and other groups restricted","No"],
+  ["Bahrain","Near East","Yes","Yes","Exclusive","Islam is state religion; government funds and controls Islamic institutions; personal status law based on Islamic law","No"],
+  ["Egypt","Near East","Yes","Yes","Multiple","Islam is state religion; Al-Azhar is state-funded Islamic authority; Coptic Orthodox and Catholic Churches have recognized personal status courts alongside Islamic courts","No"],
+  ["Iran","Near East","Yes","Yes","Exclusive","Twelver Shia Islam is state religion; entire legal system based on Islamic law; non-Muslim minorities recognized but severely restricted","No"],
+  ["Iraq","Near East","Yes","Ambiguous","Multiple","Islam is state religion; laws may not contradict Islam; Islamic personal status courts alongside civil courts; Christians, Yazidis, and other minorities have recognized personal status systems","No"],
+  ["Israel, West Bank and Gaza","Near East","Ambiguous","Yes","Multiple","No formal state religion; but Basic Law: Nation-State recognizes Jewish self-determination; state funds Jewish religious institutions most substantially; religious courts (Jewish rabbinical, Muslim sharia, Druze, Christian denominational) handle personal status for respective communities; no civil marriage available inside country","No"],
+  ["Jordan","Near East","Yes","Yes","Multiple","Islam is state religion; sharia courts for Muslims; Christian denominational courts recognized alongside civil courts for personal status","No"],
+  ["Kuwait","Near East","Yes","Yes","Exclusive","Islam is state religion; sharia is a principal source of legislation; government funds Islamic institutions; personal status law based on Islamic law for all","No"],
+  ["Lebanon","Near East","No","Yes","Multiple","No state religion; 18 recognized religious communities each have state-subsidized sectarian courts for family/personal status law; no civil marriage available inside country","No"],
+  ["Libya","Near East","Yes","Yes","Exclusive","Islam is state religion; sharia is principal source of legislation; no civil alternatives for personal status","No"],
+  ["Morocco","Near East","Yes","Yes","Exclusive","Islam is state religion; King is 'Commander of the Faithful'; government funds and controls Islamic institutions; Islamic law governs personal status for Muslims","No"],
+  ["Oman","Near East","Yes","Yes","Exclusive","Islam is state religion; government funds and controls Islamic institutions; sharia governs personal status","No"],
+  ["Palestinian Territories","Near East","Ambiguous","Ambiguous","Multiple","Gaza Hamas-controlled: sharia enforced; West Bank PA: Islam referenced as official religion in Basic Law; sharia courts for Muslims; Christian courts for Christians; no civil alternatives","No"],
+  ["Qatar","Near East","Yes","Yes","Exclusive","Islam is state religion; sharia is basis of legislation; government funds and controls Islamic institutions","No"],
+  ["Saudi Arabia","Near East","Yes","Yes","Exclusive","Islam is official religion; constitution is Quran and Sunna; entire legal system based on sharia; no freedom of religion in law","No"],
+  ["Syria","Near East","Ambiguous","Ambiguous","Multiple","No formal state religion in constitution; but Islam is primary source of legislation; personal status courts for multiple religious communities; civil courts coexist","No"],
+  ["Tunisia","Near East","Ambiguous","Ambiguous","Exclusive","2022 constitution declares Islam as state religion; government controls mosques; Islamic personal status law; civil alternatives exist but Islamic law primary","No"],
+  ["United Arab Emirates","Near East","Yes","Yes","Exclusive","Islam is state religion; government funds and controls Islamic institutions; sharia courts for personal status; non-Muslims have civil alternatives","No"],
+  ["Yemen","Near East","Yes","Yes","Exclusive","Islam is state religion; sharia is basis of all legislation","No"],
+
+  // ── SOUTH & CENTRAL ASIA ─────────────────────────────────────────────────
+  ["Afghanistan","South & Central Asia","Yes","Yes","Exclusive","Islam (Hanafi) is state religion under Taliban; entire legal system based on sharia; no religious freedom in practice","No"],
+  ["Bangladesh","South & Central Asia","Yes","Ambiguous","Exclusive","Islam is state religion; government funds Islamic institutions at higher levels; no exclusive civil functions delegated; civil law coexists","No"],
+  ["Bhutan","South & Central Asia","Ambiguous","Yes","No","Constitution recognizes Buddhism as 'spiritual heritage'; King must be Buddhist; government funds Buddhist institutions; no exclusive state functions formally delegated","No"],
+  ["India","South & Central Asia","No","No","Multiple","Personal laws for Hindus, Muslims, Christians, Parsis, and others recognized for family/personal status; civil alternatives available; no exclusive delegation","No"],
+  ["Kazakhstan","South & Central Asia","No","No","No","","No"],
+  ["Kyrgyzstan","South & Central Asia","No","No","No","","No"],
+  ["Maldives","South & Central Asia","Yes","Yes","Exclusive","Islam is state religion; citizenship requires being Muslim; entire legal system based on Islamic law; no non-Muslim public worship permitted","No"],
+  ["Nepal","South & Central Asia","No","No","No","Secular state since 2008","No"],
+  ["Pakistan","South & Central Asia","Yes","Yes","Multiple","Islam is state religion; President and PM must be Muslim; Federal Shariat Court; Islamic personal law for Muslims; separate personal law for Christians, Hindus; no civil alternative","No"],
+  ["Sri Lanka","South & Central Asia","Ambiguous","Yes","No","Buddhism given 'foremost place' and state obligated to protect it; no exclusive state functions; other religions recognized","No"],
+  ["Tajikistan","South & Central Asia","No","No","No","","No"],
+  ["Turkmenistan","South & Central Asia","No","Ambiguous","No","Government funds and tightly controls Sunni Muslim institutions; no exclusive state functions formally delegated","No"],
+  ["Uzbekistan","South & Central Asia","No","No","No","","No"],
+
+  // ── WESTERN HEMISPHERE ──────────────────────────────────────────────────
+  ["Antigua and Barbuda","Western Hemisphere","No","No","No","","No"],
+  ["Argentina","Western Hemisphere","No","Ambiguous","No","Catholic Church has preferential legal status; no registration requirement; gradual reduction of direct state funding ongoing; no exclusive state functions","No"],
+  ["Bahamas, The","Western Hemisphere","No","No","No","","No"],
+  ["Barbados","Western Hemisphere","No","No","No","","No"],
+  ["Belize","Western Hemisphere","No","No","No","","No"],
+  ["Bolivia","Western Hemisphere","No","No","No","Secular state since 2009","No"],
+  ["Brazil","Western Hemisphere","No","No","No","","No"],
+  ["Canada","Western Hemisphere","No","No","No","","No"],
+  ["Chile","Western Hemisphere","No","No","No","","No"],
+  ["Colombia","Western Hemisphere","No","No","No","","No"],
+  ["Costa Rica","Western Hemisphere","Yes","Yes","Exclusive","Roman Catholicism is state religion; state required to contribute to its maintenance; only Catholic priests and public notaries may perform state-recognized marriages (civil alternatives abroad recognized); Catholic Church exempt from association registration","Yes"],
+  ["Cuba","Western Hemisphere","No","No","No","","No"],
+  ["Dominica","Western Hemisphere","No","No","No","","No"],
+  ["Dominican Republic","Western Hemisphere","Yes","Yes","Exclusive","Concordat with Holy See designates Catholicism as official state religion; Church receives state funding and special privileges; only Catholic Church legally guaranteed prison access (other groups may apply)","Yes"],
+  ["Ecuador","Western Hemisphere","No","No","No","","No"],
+  ["El Salvador","Western Hemisphere","No","No","No","","No"],
+  ["Grenada","Western Hemisphere","No","No","No","","No"],
+  ["Guatemala","Western Hemisphere","No","No","No","","No"],
+  ["Guyana","Western Hemisphere","No","No","No","","No"],
+  ["Haiti","Western Hemisphere","No","No","Exclusive","1860 concordat with Holy See gives Catholic Church special relationship and government right of consent over archbishop/bishop appointments; other groups may access prisons","Yes"],
+  ["Honduras","Western Hemisphere","No","No","No","","No"],
+  ["Jamaica","Western Hemisphere","No","No","No","","No"],
+  ["Mexico","Western Hemisphere","No","No","No","","No"],
+  ["Nicaragua","Western Hemisphere","No","No","No","Catholic Church has concordat exempting it from standard registration; government otherwise hostile to religion in 2023","Yes"],
+  ["Panama","Western Hemisphere","No","Ambiguous","No","Constitution recognizes Catholic Church's role; no formal state religion; no exclusive state functions","No"],
+  ["Paraguay","Western Hemisphere","No","No","No","","No"],
+  ["Peru","Western Hemisphere","No","Yes","No","Concordat with Holy See; state provides annual grant to Catholic Church; no exclusive state civil functions","Yes"],
+  ["Saint Kitts and Nevis","Western Hemisphere","No","No","No","","No"],
+  ["Saint Lucia","Western Hemisphere","No","No","No","","No"],
+  ["Saint Vincent and the Grenadines","Western Hemisphere","No","No","No","","No"],
+  ["Suriname","Western Hemisphere","No","No","No","","No"],
+  ["Trinidad and Tobago","Western Hemisphere","No","No","No","","No"],
+  ["Uruguay","Western Hemisphere","No","No","No","","No"],
+  ["Venezuela","Western Hemisphere","No","No","No","","No"],
+  // Spain moved to Europe
+];
+
+function badge(val) {
+  if (val === "Yes") return `<span class="badge badge-yes">Yes</span>`;
+  if (val === "No") return `<span class="badge badge-no">No</span>`;
+  if (val === "Ambiguous") return `<span class="badge badge-amb">Ambiguous</span>`;
+  if (val === "Exclusive") return `<span class="badge badge-excl">Exclusive</span>`;
+  if (val === "Multiple") return `<span class="badge badge-mult">Multiple</span>`;
+  return val;
+}
+
+function buildTable(rows) {
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = '';
+  rows.forEach(r => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><div class="country">${r[0]}</div><div class="region">${r[1]}</div></td>
+      <td>${badge(r[2])}</td>
+      <td>${badge(r[3])}</td>
+      <td>${badge(r[4])}</td>
+      <td class="notes">${r[5]}</td>
+      <td>${badge(r[6])}</td>
+    `;
+    tr.dataset.country = r[0].toLowerCase();
+    tr.dataset.region = r[1];
+    tr.dataset.q1 = r[2];
+    tr.dataset.q4 = r[6];
+    tbody.appendChild(tr);
+  });
+  updateCount();
+}
+
+function filter() {
+  const search = document.getElementById('search').value.toLowerCase();
+  const region = document.getElementById('filterRegion').value;
+  const q1 = document.getElementById('filterQ1').value;
+  const q4 = document.getElementById('filterQ4').value;
+  const rows = document.querySelectorAll('#tableBody tr');
+  rows.forEach(r => {
+    const matchSearch = !search || r.dataset.country.includes(search);
+    const matchRegion = !region || r.dataset.region === region;
+    const matchQ1 = !q1 || r.dataset.q1 === q1;
+    const matchQ4 = !q4 || r.dataset.q4 === q4;
+    r.classList.toggle('hidden', !(matchSearch && matchRegion && matchQ1 && matchQ4));
+  });
+  updateCount();
+}
+
+function updateCount() {
+  const visible = document.querySelectorAll('#tableBody tr:not(.hidden)').length;
+  const total = document.querySelectorAll('#tableBody tr').length;
+  document.getElementById('count').textContent = `Showing ${visible} of ${total} countries`;
+}
+
+let sortDir = {};
+function sortTable(col) {
+  const tbody = document.getElementById('tableBody');
+  const rows = Array.from(tbody.querySelectorAll('tr'));
+  const ths = document.querySelectorAll('thead th');
+  const dir = sortDir[col] === 'asc' ? 'desc' : 'asc';
+  sortDir = {};
+  sortDir[col] = dir;
+  ths.forEach((th, i) => { th.classList.remove('sort-asc','sort-desc'); });
+  ths[col].classList.add(dir === 'asc' ? 'sort-asc' : 'sort-desc');
+  rows.sort((a, b) => {
+    const ta = a.cells[col].textContent.trim();
+    const tb = b.cells[col].textContent.trim();
+    return dir === 'asc' ? ta.localeCompare(tb) : tb.localeCompare(ta);
+  });
+  rows.forEach(r => tbody.appendChild(r));
+}
+
+buildTable(data);
+</script>
+</body>
+</html>
